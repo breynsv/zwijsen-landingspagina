@@ -21,15 +21,22 @@ Weghalen: `launchctl bootout gui/$(id -u)/be.site-specialist.zwijsen-rapport`.
 
 ## Bijwerken met de hand (dezelfde stappen)
 
-Moet vanuit een Claude Code-sessie met de ArtifactData-tool: een interactieve of `--bg`-sessie.
-Een headless `claude -p` heeft die tool niet (getest 2 nov 2026).
+Moet vanuit een Claude Code-sessie met de databasetools van claude-artifacts
+(`mcp__claude-artifacts__db_list/db_get/db_write`; vroeger heette dat ArtifactData): een interactieve
+of `--bg`-sessie. Een headless `claude -p` heeft die tools niet (getest 2 nov 2026).
 
 1. `python3 ververs.py` — haalt de rijen via `ssh zwijsen-combell`, schrijft `uit/stand.json` en
    `uit/maanden/*.json`. `uit/` staat in .gitignore: deze repo is publiek.
-2. ArtifactData `list` op collectie `maanden` en `get` op `rapport/stand` → versies noteren.
-3. ArtifactData `batch`: per maandbestand `set` op `maanden/<maand>` met `file_path`
-   (`if_version` als het document al bestaat), `delete` voor maanden die niet meer in `uit/` staan,
-   en `set` op `rapport/stand` met `uit/stand.json` (met `if_version`).
+2. `db_list` op collectie `maanden` en `db_get` op `rapport/stand` → versies noteren.
+3. Eén `db_write`: per gewijzigde maand `set` op `maanden/<maand>` met de inhoud letterlijk in
+   `data` (`db_write` kent geen `file_path`; `ifVersion` als het document al bestaat), `delete` voor
+   maanden die niet meer in `uit/` staan, en `set` op `rapport/stand` (met `ifVersion`).
+
+Valkuilen (7 dec 2026): van 3 tot 6 dec schreef de dagtaak niets (logs van die sessies waren al
+opgeruimd, oorzaak dus niet bewezen). Op 7 dec gezien: de toegelaten tool `ArtifactData` bestond
+niet meer, en omdat er gasten van buiten de organisatie op de pagina zitten (Jana), weigert
+Auto mode de eerste write en moet dezelfde aanroep opnieuw. Daarnaast geeft de server soms
+`ECONNRESET`. De prompt laat daarom tot drie pogingen toe en slaat ongewijzigde maanden over.
 
 ## Meta-cijfers (sinds 2 nov 2026, versie 4)
 
