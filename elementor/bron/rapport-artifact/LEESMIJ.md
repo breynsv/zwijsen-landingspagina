@@ -19,6 +19,9 @@ ontwaken; stond hij uit, dan valt die dag weg. Getest 2 nov 2026 via `launchctl 
 Nu draaien: `launchctl kickstart gui/$(id -u)/be.site-specialist.zwijsen-rapport`.
 Weghalen: `launchctl bootout gui/$(id -u)/be.site-specialist.zwijsen-rapport`.
 
+Na een gelukte run (`KLAAR`) sluit `~/.claude/tools/bin/bg-afwachten` de sessie; bij `FOUT`, een vraag of een time-out blijft
+ze open staan en toont de Werkbank de taak als mislukt (Geplande taken). Het gesprek blijft bewaard: `claude --resume`.
+
 ## Bijwerken met de hand (dezelfde stappen)
 
 Moet vanuit een Claude Code-sessie met de databasetools van claude-artifacts

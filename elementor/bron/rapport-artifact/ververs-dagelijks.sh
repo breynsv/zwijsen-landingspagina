@@ -8,12 +8,10 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 DIR="$HOME/Sites/zwijsen-landing/elementor/bron/rapport-artifact"
 echo "== $(date '+%F %T')"
 
-# Afgeronde sessies van vorige dagen opruimen, zodat de lijst met achtergrondsessies niet volloopt.
-claude agents --json --all 2>/dev/null | python3 -c '
-import json, sys
-for a in json.load(sys.stdin):
-    if str(a.get("name", "")).startswith("zwijsen-ververs") and a.get("state") == "done":
-        print(a["id"])' | while read -r id; do claude rm "$id" >/dev/null 2>&1 && echo "opgeruimd: $id"; done
+# Wacht op de sessie en sluit ze na een gelukte run (laatste regel KLAAR), samen met oudere afgeronde sessies.
+# Bij FOUT, een vraag of een time-out blijft ze open staan en eindigt dit script met een foutcode, die de
+# Werkbank toont bij Geplande taken.
+AFWACHTEN="$HOME/.claude/tools/bin/bg-afwachten"
 
 cd "$DIR" && python3 ververs.py || { echo "FOUT: export van zwijsen.be mislukt"; exit 1; }
 
@@ -24,6 +22,9 @@ for cwd in "$HOME/Sites/zwijsen-landing" "$HOME/Sites/BETANGOCRM/betangocrm-lara
                        "mcp__claude-artifacts__db_write" "ArtifactData" "ToolSearch" "Read" "Bash(ls:*)" \
         -- "$(cat "$DIR/ververs-prompt.md")" 2>&1)
   echo "$uit" | tail -3
-  echo "$uit" | grep -q "not trusted" || exit 0
+  echo "$uit" | grep -q "not trusted" && continue
+  [ -x "$AFWACHTEN" ] || { echo "LET OP: $AFWACHTEN ontbreekt; de sessie blijft open staan"; exit 0; }
+  echo "$uit" | "$AFWACHTEN" --ruim-ook "zwijsen-ververs"
+  exit $?
 done
 echo "FOUT: geen vertrouwde map om de sessie te starten"; exit 1
